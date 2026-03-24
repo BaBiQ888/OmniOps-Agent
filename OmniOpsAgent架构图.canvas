@@ -1,0 +1,224 @@
+{
+  "nodes": [
+    {
+      "id": "g4_user_client00",
+      "type": "group",
+      "x": -500,
+      "y": 50,
+      "width": 300,
+      "height": 250,
+      "label": "前台: 企微/飞书",
+      "color": "1"
+    },
+    {
+      "id": "n1_user000000000",
+      "type": "text",
+      "x": -450,
+      "y": 100,
+      "width": 200,
+      "height": 150,
+      "text": "🧑‍💻 **一线员工 / 总监**\n\n- 发送报错截图\n- 审批高危操作卡片"
+    },
+    {
+      "id": "g1_l1_gateway000",
+      "type": "group",
+      "x": -100,
+      "y": 0,
+      "width": 350,
+      "height": 400,
+      "label": "L1: 接入与多模态感知层",
+      "color": "5"
+    },
+    {
+      "id": "n2_l1_webhook000",
+      "type": "text",
+      "x": -50,
+      "y": 50,
+      "width": 250,
+      "height": 120,
+      "text": "📥 **Webhook 接收器**\n\n接收回调，处理断点续传唤醒请求"
+    },
+    {
+      "id": "n3_l1_vision0000",
+      "type": "text",
+      "x": -50,
+      "y": 230,
+      "width": 250,
+      "height": 120,
+      "text": "👁️ **视觉大模型 (Qwen-VL)**\n\n提取高信噪比 JSON\n阻断长图文污染"
+    },
+    {
+      "id": "g2_l2_engine0000",
+      "type": "group",
+      "x": 350,
+      "y": -100,
+      "width": 550,
+      "height": 600,
+      "label": "L2: 核心编排引擎 (The Brain)",
+      "color": "4"
+    },
+    {
+      "id": "n4_l2_queue00000",
+      "type": "text",
+      "x": 400,
+      "y": -30,
+      "width": 450,
+      "height": 100,
+      "text": "📨 **Redis 异步事件队列**\n\n解耦 HTTP 阻塞，防止大模型排障超时"
+    },
+    {
+      "id": "n5_l2_react00000",
+      "type": "text",
+      "x": 400,
+      "y": 120,
+      "width": 200,
+      "height": 150,
+      "text": "🧠 **原生 ReAct 循环**\n\n防死锁熔断\n无黑盒、状态流转引擎"
+    },
+    {
+      "id": "n6_l2_db00000000",
+      "type": "text",
+      "x": 650,
+      "y": 120,
+      "width": 200,
+      "height": 150,
+      "text": "🗄️ **PostgreSQL 状态机**\n\n持久化 `omni_sessions`\n（黑板数据 & 快照）"
+    },
+    {
+      "id": "n7_l2_rbac000000",
+      "type": "text",
+      "x": 400,
+      "y": 320,
+      "width": 450,
+      "height": 120,
+      "text": "🛡️ **RBAC 权限 & HITL 拦截网关**\n\n- 零信任越权拦截\n- 高危操作强行挂起，内存释放"
+    },
+    {
+      "id": "g3_l3_mcp0000000",
+      "type": "group",
+      "x": 1000,
+      "y": 0,
+      "width": 350,
+      "height": 450,
+      "label": "L3: MCP 工具联邦 (The Hands)",
+      "color": "6"
+    },
+    {
+      "id": "n8_l3_k8s0000000",
+      "type": "text",
+      "x": 1050,
+      "y": 50,
+      "width": 250,
+      "height": 100,
+      "text": "☸️ **K8s MCP Server**\n\n重启容器、扩缩容"
+    },
+    {
+      "id": "n9_l3_elk0000000",
+      "type": "text",
+      "x": 1050,
+      "y": 180,
+      "width": 250,
+      "height": 100,
+      "text": "📊 **ELK MCP Server**\n\n日志溯源、TraceID 追踪"
+    },
+    {
+      "id": "na_l3_jira000000",
+      "type": "text",
+      "x": 1050,
+      "y": 310,
+      "width": 250,
+      "height": 100,
+      "text": "🎫 **Jira MCP Server**\n\n生成故障复盘单"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e01_user_webhk00",
+      "fromNode": "n1_user000000000",
+      "fromSide": "right",
+      "toNode": "n2_l1_webhook000",
+      "toSide": "left",
+      "label": "1. 报障截图"
+    },
+    {
+      "id": "e02_webhk_visn00",
+      "fromNode": "n2_l1_webhook000",
+      "fromSide": "bottom",
+      "toNode": "n3_l1_vision0000",
+      "toSide": "top",
+      "label": "透传"
+    },
+    {
+      "id": "e03_visn_que0000",
+      "fromNode": "n3_l1_vision0000",
+      "fromSide": "right",
+      "toNode": "n4_l2_queue00000",
+      "toSide": "left",
+      "label": "2. JSON 工单事件"
+    },
+    {
+      "id": "e04_que_react000",
+      "fromNode": "n4_l2_queue00000",
+      "fromSide": "bottom",
+      "toNode": "n5_l2_react00000",
+      "toSide": "top",
+      "label": "消费拉起"
+    },
+    {
+      "id": "e05_react_db0000",
+      "fromNode": "n5_l2_react00000",
+      "fromSide": "right",
+      "toNode": "n6_l2_db00000000",
+      "toSide": "left",
+      "label": "3. 读写黑板"
+    },
+    {
+      "id": "e07_react_rbac00",
+      "fromNode": "n5_l2_react00000",
+      "fromSide": "bottom",
+      "toNode": "n7_l2_rbac000000",
+      "toSide": "top",
+      "label": "4. 决定调用 Tool"
+    },
+    {
+      "id": "e08_rbac_user000",
+      "fromNode": "n7_l2_rbac000000",
+      "fromSide": "bottom",
+      "toNode": "n1_user000000000",
+      "toSide": "bottom",
+      "color": "1",
+      "label": "5A. 拦截: 发送审批卡片"
+    },
+    {
+      "id": "e09_user_hitl000",
+      "fromNode": "n1_user000000000",
+      "fromSide": "top",
+      "toNode": "n2_l1_webhook000",
+      "toSide": "top",
+      "color": "4",
+      "label": "5B. 点【批准】唤醒"
+    },
+    {
+      "id": "e10_rbac_k8s0000",
+      "fromNode": "n7_l2_rbac000000",
+      "fromSide": "right",
+      "toNode": "n8_l3_k8s0000000",
+      "toSide": "left",
+      "label": "6. 准许调起"
+    },
+    {
+      "id": "e11_rbac_elk0000",
+      "fromNode": "n7_l2_rbac000000",
+      "fromSide": "right",
+      "toNode": "n9_l3_elk0000000",
+      "toSide": "left"
+    },
+    {
+      "id": "e12_rbac_jira000",
+      "fromNode": "n7_l2_rbac000000",
+      "fromSide": "right",
+      "toNode": "na_l3_jira000000",
+      "toSide": "left"
+    }
+  ]
+}

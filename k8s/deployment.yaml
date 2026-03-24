@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omniops-agent
+  namespace: omniops
+  labels:
+    app: omniops-agent
+spec:
+  replicas: 1 # Webhook 一般无状态可横向扩容（依靠 Redis 控制锁），建议初始 1 实例
+  selector:
+    matchLabels:
+      app: omniops-agent
+  template:
+    metadata:
+      labels:
+        app: omniops-agent
+    spec:
+      # === 核心：绑定之前的 RBAC 身份，供 mcpserver 内部调用 loadFromCluster 使用 ===
+      serviceAccountName: omniops-agent-sa 
+      
+      containers:
+        - name: agent
+          image: omniops/agent:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: NODE_ENV
+              value: "production"
+            # 指向集群内真实的 PG/Redis 资源
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: omni-secret
+                  key: database_url
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: omni-secret
+                  key: redis_url
+          # 就绪与存活探针保障健康
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: omniops-agent-svc
+  namespace: omniops
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 3000
+      protocol: TCP
+      name: http
+  selector:
+    app: omniops-agent

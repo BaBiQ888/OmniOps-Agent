@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  omniops-agent:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: omniops_agent
+    ports:
+      - "3000:3000"
+    environment:
+      # 我们将 .env.example 上的基础要求直接映射在此进行联调
+      - NODE_ENV=production
+      - LOG_LEVEL=debug
+      - DATABASE_URL=postgres://omni:password@postgres:5432/omniops
+      - REDIS_URL=redis://redis:6379
+      # 下面的第三方 Key 需要在外部或通过 --env-file 真实注入
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - WECHAT_TOKEN=${WECHAT_TOKEN:-}
+      - WECHAT_ENCODING_AES_KEY=${WECHAT_ENCODING_AES_KEY:-}
+      - WECHAT_CORP_ID=${WECHAT_CORP_ID:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - omni-net
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: omniops_pg
+    environment:
+      - POSTGRES_USER=omni
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=omniops
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U omni -d omniops"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - omni-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: omniops_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    networks:
+      - omni-net
+
+volumes:
+  pgdata:
+  redisdata:
+
+networks:
+  omni-net:
+    driver: bridge

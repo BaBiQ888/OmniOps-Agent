@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: omniops
+---
+# 1. 独立的安全身份 (ServiceAccount)
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: omniops-agent-sa
+  namespace: omniops
+---
+# 2. 授予 Agent 操作具体资源的权限
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: omniops-agent-role
+rules:
+  # 用于 restart_pod / delete_cache
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "delete"]
+  
+  # 用于 scale_up 扩容
+  - apiGroups: ["apps"]
+    resources: ["deployments/scale", "deployments"]
+    verbs: ["get", "patch", "update"]
+---
+# 3. 将权限绑定给 SA
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: omniops-agent-binding
+subjects:
+  - kind: ServiceAccount
+    name: omniops-agent-sa
+    namespace: omniops
+roleRef:
+  kind: ClusterRole
+  name: omniops-agent-role
+  apiGroup: rbac.authorization.k8s.io
